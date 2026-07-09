@@ -18,9 +18,9 @@ const MAX_CANVAS_WIDTH = 720;
 // ---- 4つの撮影方向 ----
 const VIEWS = [
   { id: "front", label: "正面", type: "frontal", criterion: "正中線+耳ライン" },
+  { id: "left", label: "左半身", type: "side", criterion: "耳-外踝ライン" },
   { id: "back", label: "背面", type: "frontal", criterion: "正中線+耳ライン" },
-  { id: "right", label: "右側面", type: "side", criterion: "耳-外踝ライン" },
-  { id: "left", label: "左側面", type: "side", criterion: "耳-外踝ライン" },
+  { id: "right", label: "右半身", type: "side", criterion: "耳-外踝ライン" },
 ];
 
 // ---- ビュー種別ごとの指標定義 ----

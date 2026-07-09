@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>姿勢ビフォーアフター分析(4方向スキャン)</title>
+  <meta name="description" content="施術前後の4方向写真から姿勢の変化を分析します" />
+  <meta name="theme-color" content="#2f6df6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="姿勢分析" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo-mark">姿</div>
+      <div>
+        <h1>姿勢ビフォーアフター分析</h1>
+        <p class="subtitle">正面・左右側面・背面の4方向から、からだの変化を立体的に可視化します</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ステップ 1: 写真アップロード -->
+    <section class="card">
+      <h2><span class="step-badge">1</span>4方向の写真をアップロード</h2>
+      <p class="hint">
+        同じ立ち位置・同じカメラ位置で撮影した全身写真を、方向ごとに「施術前」「施術後」のペアで選んでください。
+        すべて揃わなくても、ペアが揃った方向だけ分析できます。
+      </p>
+      <div id="views-container"></div>
+      <button id="analyze-btn" class="primary-btn" disabled>
+        <span class="btn-label">からだの変化を分析する</span>
+        <span class="btn-spinner" hidden></span>
+      </button>
+      <p class="model-status" id="model-status">AIモデルを読み込み中…</p>
+    </section>
+
+    <!-- ステップ 2: 分析結果 -->
+    <section class="card" id="result-section" hidden>
+      <h2><span class="step-badge">2</span>分析結果</h2>
+      <div id="summary-box" class="summary-box"></div>
+      <div class="narrative-wrap">
+        <div class="narrative-toolbar">
+          <span class="narrative-title-label">お客様向けの総括レポート</span>
+          <button id="copy-narrative-btn" class="ghost-btn">文章をコピー</button>
+        </div>
+        <article id="narrative-box" class="narrative-box"></article>
+      </div>
+      <div id="view-results"></div>
+      <details class="detail-notes">
+        <summary>評価基準と各指標の見かた</summary>
+        <div class="notes-block">
+          <h4>正面・背面 — 正中線と左右の耳を結ぶ線で評価</h4>
+          <ul>
+            <li><strong>頭部の傾き(耳ライン)</strong> … 左右の耳を結ぶ線の水平からの傾き。0°に近いほど頭がまっすぐです。</li>
+            <li><strong>頭部の正中線偏位</strong> … 両耳の中点が正中線(両くるぶし中点を通る鉛直線)からどれだけ左右にずれているか(身長比%)。</li>
+            <li><strong>肩中心の正中線偏位</strong> … 両肩の中点の正中線からの左右ずれ(身長比%)。</li>
+            <li><strong>骨盤中心の正中線偏位</strong> … 両腰の中点の正中線からの左右ずれ(身長比%)。</li>
+          </ul>
+          <h4>左右側面 — 耳から外踝(外くるぶし)への線で評価</h4>
+          <ul>
+            <li><strong>耳-外踝ライン前傾角</strong> … 耳と外踝を結ぶ基準線の鉛直からの傾き。プラスは体全体が前に傾いている状態です。</li>
+            <li><strong>肩の基準線偏位</strong> … 肩が耳-外踝ラインからどれだけ前後にずれているか(身長比%)。</li>
+            <li><strong>骨盤の基準線偏位</strong> … 腰が耳-外踝ラインからどれだけ前後にずれているか(身長比%)。</li>
+          </ul>
+        </div>
+      </details>
+      <p class="disclaimer">※ 本アプリは姿勢の見た目の変化を可視化するものであり、医療的な診断を行うものではありません。</p>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

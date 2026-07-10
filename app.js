@@ -2,6 +2,11 @@ import {
   FilesetResolver,
   PoseLandmarker,
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+import {
+  initScene3D,
+  updateScene3D,
+  resetScene3DView,
+} from "./scene3d.js";
 
 // ---- MediaPipe Pose ランドマークのインデックス ----
 const LM = {
@@ -194,7 +199,8 @@ const NARRATIVE_CLOSING = `
 
 const state = {
   landmarker: null,
-  // viewId -> { before: {image, landmarks}, after: {...} }
+  scene3dReady: false,
+  // viewId -> { before: {image, landmarks, worldLandmarks}, after: {...} }
   views: Object.fromEntries(VIEWS.map((v) => [v.id, { before: null, after: null }])),
 };
 
@@ -209,6 +215,11 @@ const els = {
   viewResults: document.getElementById("view-results"),
   narrativeBox: document.getElementById("narrative-box"),
   copyNarrativeBtn: document.getElementById("copy-narrative-btn"),
+  scene3dWrap: document.getElementById("scene3d-wrap"),
+  scene3dContainer: document.getElementById("scene3d-container"),
+  scene3dBefore: document.getElementById("scene3d-before"),
+  scene3dAfter: document.getElementById("scene3d-after"),
+  scene3dReset: document.getElementById("scene3d-reset"),
 };
 
 // ---------------------------------------------------------------
@@ -365,6 +376,7 @@ async function analyze() {
           );
         }
         entry.landmarks = result.landmarks[0];
+        entry.worldLandmarks = result.worldLandmarks?.[0] ?? null;
         drawPhoto(view.id, phase, entry.landmarks);
         metrics[phase] =
           view.type === "frontal"
@@ -375,6 +387,7 @@ async function analyze() {
     }
 
     renderReport(results);
+    renderScene3D();
     els.resultSection.hidden = false;
     els.resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
@@ -656,6 +669,33 @@ function renderReport(results) {
 }
 
 // ---------------------------------------------------------------
+// 立体ビュー（Three.js）
+// ---------------------------------------------------------------
+function ensureScene3D() {
+  if (state.scene3dReady) return;
+  initScene3D(els.scene3dContainer);
+  state.scene3dReady = true;
+}
+
+function renderScene3D() {
+  const hasAny = VIEWS.some((v) => state.views[v.id].before || state.views[v.id].after);
+  if (!hasAny) {
+    els.scene3dWrap.hidden = true;
+    return;
+  }
+  ensureScene3D();
+  els.scene3dWrap.hidden = false;
+  setScene3DToggle("after");
+  updateScene3D(state.views, "after");
+}
+
+function setScene3DToggle(phase) {
+  els.scene3dBefore.classList.toggle("active", phase === "before");
+  els.scene3dAfter.classList.toggle("active", phase === "after");
+  updateScene3D(state.views, phase);
+}
+
+// ---------------------------------------------------------------
 // お客様向け総括レポート(今日の身体の変化)
 // ---------------------------------------------------------------
 function circledNumber(i) {
@@ -718,4 +758,7 @@ async function copyNarrative() {
 buildUploadUI();
 els.analyzeBtn.addEventListener("click", analyze);
 els.copyNarrativeBtn.addEventListener("click", copyNarrative);
+els.scene3dBefore.addEventListener("click", () => setScene3DToggle("before"));
+els.scene3dAfter.addEventListener("click", () => setScene3DToggle("after"));
+els.scene3dReset.addEventListener("click", resetScene3DView);
 initModel();

@@ -15,6 +15,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
   <header class="app-header">
@@ -47,6 +55,19 @@
     <section class="card" id="result-section" hidden>
       <h2><span class="step-badge">2</span>分析結果</h2>
       <div id="summary-box" class="summary-box"></div>
+      <div class="scene3d-wrap" id="scene3d-wrap" hidden>
+        <div class="scene3d-toolbar">
+          <span class="scene3d-title">立体ビュー（4方向）</span>
+          <div class="phase-toggle">
+            <button type="button" id="scene3d-before" class="toggle-btn active" data-phase="before">施術前</button>
+            <button type="button" id="scene3d-after" class="toggle-btn" data-phase="after">施術後</button>
+          </div>
+          <button type="button" id="scene3d-reset" class="ghost-btn">視点をリセット</button>
+        </div>
+        <div id="scene3d-container" class="scene3d-container"></div>
+        <p class="scene3d-hint">ドラッグで回転 · ピンチまたはスクロールでズーム</p>
+        <p class="scene3d-note">※ 4枚の写真を箱型に配置した立体表示です。中央の骨格は正面等の3D推定に基づく参考表示です。</p>
+      </div>
       <div class="narrative-wrap">
         <div class="narrative-toolbar">
           <span class="narrative-title-label">お客様向けの総括レポート</span>
